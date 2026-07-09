@@ -5,17 +5,32 @@ from .config import SSOConfig
 
 class MicrosoftSSO:
     
-    def __init__(self, client_id: str, redirect_uri: str, tenant_id: str = "common"):
+    def __init__(self, client_id: str, redirect_uri: str, tenant_id: str,client_secret:str):
         """
         Initialize Microsoft SSO
         """
-        self.config = SSOConfig(client_id, redirect_uri, tenant_id)
+        self.config = SSOConfig(client_id, redirect_uri, tenant_id,client_secret)
         
         # Create Microsoft Authentication Client
-        self.app = msal.PublicClientApplication(
-            client_id=self.config.client_id,
-            authority=f"https://login.microsoftonline.com/{self.config.tenant_id}"
-        )
+        # self.app = msal.PublicClientApplication(
+        #     client_id=self.config.client_id,
+        #     authority=f"https://login.microsoftonline.com/{self.config.tenant_id}"
+        # )
+
+        if self.config.client_secret:
+            # Use Confidential Client (for web backends)
+            from msal import ConfidentialClientApplication
+            self.app = ConfidentialClientApplication(
+                client_id=self.config.client_id,
+                client_credential=self.config.client_secret,
+                authority=f"https://login.microsoftonline.com/{self.config.tenant_id}"
+            )
+        else:
+            # Use Public Client (for desktop/scripts)
+            self.app = msal.PublicClientApplication(
+                client_id=self.config.client_id,
+                authority=f"https://login.microsoftonline.com/{self.config.tenant_id}"
+            )
         
         self.token = None
         self.account = None
