@@ -5,7 +5,7 @@ from .config import SSOConfig
 
 class MicrosoftSSO:
     
-    def __init__(self, client_id: str, redirect_uri: str, tenant_id: str,client_secret:str=None):
+    def __init__(self, client_id: str, redirect_uri: str, tenant_id: str = "common", client_secret: str = None):
         """
         Initialize Microsoft SSO
         """
